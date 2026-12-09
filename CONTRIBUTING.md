@@ -16,7 +16,7 @@ This is a small proof of concept. Issues and focused pull requests are welcome.
 
 Requires Python 3.12 or newer and [uv](https://docs.astral.sh/uv/).
 
-```sh
+```fish
 uv sync --locked
 uv run make check
 uv run ruff check
@@ -24,16 +24,20 @@ uv run ruff format --check
 uv run mypy
 ```
 
-For documentation changes, also run:
+For documentation changes, also build the site with the version pinned in
+`requirements-docs.txt`:
 
-```sh
-uvx --from zensical==0.0.65 zensical build --strict
+```fish
+python3 -m venv .venv-docs
+.venv-docs/bin/python -m pip install -r requirements-docs.txt
+.venv-docs/bin/zensical build --strict --clean
 ```
 
 ## Commits and pull requests
 
-- Commit subjects use `type: Capitalized subject` without a trailing period. Types: `feat`,
-  `fix`, `docs`, `ci`, `chore`, `refactor`, `test`, `security`, `perf`.
+- Commit subjects use `type(scope): Subject`, capitalized, without a trailing period, about 50 to
+  72 characters. Types: `feat`, `fix`, `docs`, `ci`, `chore`, `refactor`, `test`, `security`,
+  `perf`.
 - Keep each pull request focused and fill in the template checklist.
 - Do not bypass hooks.
 

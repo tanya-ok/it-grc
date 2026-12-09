@@ -24,7 +24,7 @@ nav = [
   { "Lab report digests" = "evidence-digests.md" },
 ] },
   { "Roadmap" = "roadmap.md" },
-  { "Publication readiness" = "publication-readiness.md" },
+  { "Reproduce and verify" = "publication-readiness.md" },
 ]
 
 [project.theme]

@@ -32,5 +32,13 @@
 - Use subagents only when explicitly requested or required by an applicable skill.
 - Before committing this scaffold, parse every JSON file and run `git diff --cached --check`.
 - Once an application is introduced, provide one documented offline check command and meaningful tests for evidence handling and assessment boundaries.
-- Commits use `type: Capitalized subject`, without a trailing period. Never bypass hooks.
+- Commits use `type(scope): Subject`. Type is one of `feat fix docs ci chore refactor test security perf` (`security`, never `sec`). Subject capitalized, no trailing period, about 50 to 72 characters. Never bypass hooks.
+- Tooling is Python with uv, Ruff, mypy and unittest. Run `uv run make check` before committing. Documentation tooling versions live in `requirements-docs.txt`.
+- New shell examples use fish syntax.
 - Keep work local. Remote writes and publication need an explicit user instruction.
+
+## Model routing
+
+- Bulk mechanical work (reading many files, classification, summaries, first drafts) goes to a local model when one is available. Design decisions and the final review stay with the strongest available model and a human reviewer.
+- Optional local helpers, not required for contributors: `ask-local` (one local model call over files or stdin), `quorum` (several local models answer one design question, a chair summarizes), `pair` (an independent second reader for a brief). They are personal scripts of the maintainer and are not part of this repository. Without them, do the work directly.
+- Local model output is a draft: spot-check it against the source and never present it as verified.

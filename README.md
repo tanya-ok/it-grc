@@ -123,7 +123,7 @@ uvx --from zensical==0.0.65 zensical build --strict
 - [Mapping and push to NIST SP 800-66 rev2](docs/mapping.md)
 - [ADR 0001: CISO Assistant as the system of record](docs/adr/0001-ciso-assistant-system-of-record.md)
 - [Security model](docs/security.md), [independent provenance](docs/provenance.md) and [lab report digests](docs/evidence-digests.md)
-- [Roadmap](docs/roadmap.md) and [publication readiness](docs/publication-readiness.md)
+- [Roadmap](docs/roadmap.md) and [reproduce and verify](docs/publication-readiness.md)
 - [Security policy](SECURITY.md), [contributing](CONTRIBUTING.md) and [changelog](CHANGELOG.md)
 
 ## Task tracking

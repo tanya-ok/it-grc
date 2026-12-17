@@ -13,7 +13,7 @@ from it_grc import grc_mapping as gm
 
 ROOT = Path(__file__).resolve().parent.parent
 MAPPING = ROOT / "mappings/hipaa-800-66r2.json"
-REPORT = ROOT / "fixtures/lab/demo-report-2026-10-13.json"
+REPORT = ROOT / "fixtures/lab/demo-report-2026-12-17.json"
 
 
 def raw_mapping() -> dict[str, Any]:
@@ -41,7 +41,12 @@ class MappingTests(unittest.TestCase):
         )
         self.assertEqual({(t.result, t.status) for t in gaps}, {("not_assessed", "to_do")})
         covered = {n for group in mapping.groups for n in group.scenarios}
-        self.assertEqual(covered, set(range(1, 19)))
+        self.assertEqual(covered, set(range(1, 23)))
+        admission = {
+            t.urn.rsplit(":", 1)[1] for t in evidenced if "ITGRC-EV-ADMISSION" in t.supporting
+        }
+        self.assertEqual(admission, {"node205", "node211"})
+        self.assertFalse(any("ITGRC-EV-ADMISSION" in t.evidence for t in evidenced))
         sensitive = {t.urn.rsplit(":", 1)[1] for t in evidenced if t.extended_result}
         self.assertEqual(sensitive, {"node211", "node258"})
         self.assertEqual([c.name for c in mapping.controls], ["Signing key rotation with overlap"])
@@ -94,7 +99,7 @@ class MappingTests(unittest.TestCase):
             lambda raw: raw["requirements"][0].update(evidence=["ITGRC-EV-UNKNOWN"]),
             lambda raw: raw["requirements"][0].update(rationale="A " + chr(0x2014) + " dash"),
             lambda raw: raw["requirements"][0].update(extended_result="major_nonconformity"),
-            lambda raw: raw["evidence_groups"][0].update(scenarios=[1, 19]),
+            lambda raw: raw["evidence_groups"][0].update(scenarios=[1, 23]),
             lambda raw: raw["evidence_groups"].pop(),
             lambda raw: raw["audit"].update(ref_id="OTHER"),
             lambda raw: raw.update(framework="urn:intuitem:risk:framework:iso27001-2022"),
@@ -131,7 +136,7 @@ class MappingTests(unittest.TestCase):
         self.assertTrue(gap.observation.startswith("not_verified: "))
         report = gm.load_report(REPORT)
         for row in report["scenarios"]:
-            if row["id"] in {11, 14}:
+            if row["id"] in {11, 14, 19}:
                 row["passed"] = False
         plan = gm.build_plan(mapping, report)
         by_urn = {p.target.urn.rsplit(":", 1)[1]: p for p in plan.requirements}
@@ -140,6 +145,9 @@ class MappingTests(unittest.TestCase):
         # S11 is supporting evidence only: it is reported but does not change the result.
         self.assertEqual(by_urn["node258"].result, "partially_compliant")
         self.assertIn("S11", by_urn["node258"].observation)
+        # So is S19, the admission denial.
+        self.assertEqual(by_urn["node211"].result, "partially_compliant")
+        self.assertIn("Failed in the report: S19.", by_urn["node211"].observation)
         self.assertNotEqual(
             plan.extract("ITGRC-EV-AUDIT-CHAIN").sha256,
             first.extract("ITGRC-EV-AUDIT-CHAIN").sha256,

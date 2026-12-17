@@ -24,7 +24,7 @@ from it_grc.grc_client import GrcLookupError
 
 ROOT = Path(__file__).resolve().parent.parent
 MAPPING = ROOT / "mappings/hipaa-800-66r2.json"
-REPORT = ROOT / "fixtures/lab/demo-report-2026-10-13.json"
+REPORT = ROOT / "fixtures/lab/demo-report-2026-12-17.json"
 AUDIT_ID = "6f7c1d2e-0a3b-4c5d-8e9f-0123456789ab"
 
 
@@ -135,7 +135,7 @@ class PushTestCase(OperationsTestCase):
 
     def changed_report(self) -> Path:
         report = json.loads(REPORT.read_text())
-        report["timestamp"] = "2026-10-13T09:00:00+00:00"
+        report["timestamp"] = "2026-12-17T18:00:00+00:00"
         path = self.data.parent / "report-2.json"
         path.write_text(json.dumps(report, indent=2))
         return path
@@ -148,7 +148,7 @@ class PushTests(PushTestCase):
         audit = next(iter(self.fake.audits.values()))
         self.assertEqual((audit["ref_id"], audit["status"]), ("ITGRC-800-66R2", "in_progress"))
         self.assertFalse(audit["is_locked"])
-        self.assertEqual(len(self.fake.evidences), 9)
+        self.assertEqual(len(self.fake.evidences), 10)
         for item in self.plan.extracts:
             revisions = self.revisions(item.group.ref_id)
             self.assertEqual(len(revisions), 1)
@@ -166,7 +166,10 @@ class PushTests(PushTestCase):
         )
         self.assertEqual(
             set(node211["evidences"]),
-            {self.evidence(r)["id"] for r in ("ITGRC-EV-ACCESS", "ITGRC-EV-IDENTITY-LIMITS")},
+            {
+                self.evidence(r)["id"]
+                for r in ("ITGRC-EV-ACCESS", "ITGRC-EV-IDENTITY-LIMITS", "ITGRC-EV-ADMISSION")
+            },
         )
         node258 = self.assessment("node258")
         self.assertEqual(node258["applied_controls"], [control["id"]])
@@ -185,7 +188,7 @@ class PushTests(PushTestCase):
         self.assertFalse(any(method in {"DELETE", "PUT"} for method, _ in self.fake.writes))
         for name in (gl.LEDGER_FILE, gl.CHECKPOINT_FILE):
             self.assertEqual((self.data / name).stat().st_mode & 0o777, 0o600)
-        self.assertEqual(len(changes), 1 + 9 + 9 + 1 + 117)
+        self.assertEqual(len(changes), 1 + 10 + 10 + 1 + 117)
 
         writes = len(self.fake.writes)
         self.assertEqual(self.run_op(gp.push), [])
@@ -197,14 +200,14 @@ class PushTests(PushTestCase):
         self.with_settings(dry_run=True)
         writes = len(self.fake.writes)
         changes = self.run_op(gp.push)
-        self.assertEqual(len(changes), 1 + 9 + 9 + 1 + 117)
+        self.assertEqual(len(changes), 1 + 10 + 10 + 1 + 117)
         self.assertEqual(self.fake.writes[writes:], [])
         self.assertEqual((self.fake.audits, self.fake.evidences), ({}, {}))
         self.assertFalse((self.data / gl.LEDGER_FILE).exists())
         self.assertFalse((self.data / gl.CHECKPOINT_FILE).exists())
         printed = self.output.getvalue()
         self.assertIn("Would create audit ITGRC-800-66R2", printed)
-        self.assertIn("Dry run: 137 planned change(s); nothing was written", printed)
+        self.assertIn("Dry run: 139 planned change(s); nothing was written", printed)
         self.assert_quiet()
         # After a push, a dry run plans nothing.
         self.with_settings(dry_run=False)
@@ -217,8 +220,8 @@ class PushTests(PushTestCase):
         writes = len(self.fake.writes)
         self.with_settings(report=self.changed_report())
         changes = self.run_op(gp.push)
-        self.assertEqual(len(changes), 9)
-        self.assertEqual(self.fake.writes[writes:], [("POST", "/api/evidence-revisions/")] * 9)
+        self.assertEqual(len(changes), 10)
+        self.assertEqual(self.fake.writes[writes:], [("POST", "/api/evidence-revisions/")] * 10)
         changed = gm.build_plan(self.mapping, gm.load_report(self.changed_report()))
         for old, new in zip(self.plan.extracts, changed.extracts, strict=True):
             revisions = self.revisions(old.group.ref_id)
@@ -378,7 +381,7 @@ class SummaryTests(PushTestCase):
             "Results (118 assessable): not_assessed=98, partially_compliant=20",
             "Statuses: in_review=20, to_do=98",
             "Evidence coverage: covered=20, total=118, uncovered=98",
-            "Evidence objects (9): in_review=9",
+            "Evidence objects (10): in_review=10",
             "Applied control ITGRC-AC-KEY-ROTATION: status --, 1 evidence link(s)",
         ):
             self.assertIn(line, printed)
@@ -391,7 +394,7 @@ class SummaryTests(PushTestCase):
         del self.fake.evidences[self.evidence("ITGRC-EV-AUDIT-CHAIN")["id"]]
         self.fake.controls.clear()
         printed = self.summary()
-        self.assertIn("Evidence objects (9): in_review=8, missing=1", printed)
+        self.assertIn("Evidence objects (10): in_review=9, missing=1", printed)
         self.assertIn("Applied control ITGRC-AC-KEY-ROTATION: missing", printed)
         self.assert_quiet()
 

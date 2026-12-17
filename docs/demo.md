@@ -36,7 +36,7 @@ Bootstrap issues a new one-day bridge token only when the stored one no longer w
 make grc-demo
 ```
 
-`make grc-demo` uses the retained fixture `fixtures/lab/demo-report-2026-10-13.json`. To push a fresh report from the sibling `mcp-svid-auth` lab instead:
+`make grc-demo` uses the retained fixture `fixtures/lab/demo-report-2026-12-17.json`. To push a fresh report from the sibling `mcp-svid-auth` lab instead:
 
 ```sh
 make grc-demo REPORT=../mcp-svid-auth/deploy/.data/demo-report.json
@@ -52,9 +52,9 @@ The target runs five commands and stops at the first failure:
 | 4 | `it-grc ledger verify` | The hash chain and checkpoint, offline |
 | 5 | `it-grc summary` | Result and status counts, evidence coverage, evidence status and the applied control |
 
-On an empty instance the dry run lists 137 planned changes: the audit, 9 evidence objects, 9 evidence revisions, 1 applied control and 117 requirement assessments. The push applies them. A second run changes nothing. A new report adds one evidence revision per scenario group and leaves the requirement results alone unless a scenario failed.
+On an empty instance the dry run lists 139 planned changes: the audit, 10 evidence objects, 10 evidence revisions, 1 applied control and 117 requirement assessments. The push applies them. A second run changes nothing. A new report adds one evidence revision per scenario group and leaves the requirement results alone unless a scenario failed.
 
-Observed on 2026-10-13 against CE v4.1.1, on an instance that already held the push (abridged):
+Observed on 2026-10-13 against CE v4.1.1, with the earlier 18-scenario report and mapping `2026-10-13.1`, on an instance that already held the push (abridged). The screenshots below are from the same run:
 
 ```text
 == 1/5 it-grc push --dry-run (report fixtures/lab/demo-report-2026-10-13.json)
@@ -112,7 +112,7 @@ Then open a requirement under **164.310** (physical safeguards): its observation
 
 ![CISO Assistant evidence list: nine ITGRC-EV evidence objects in the IT GRC Lab domain, all with status In review](assets/ciso-evidence-list.webp)
 
-`https://localhost:18443/evidences` lists the 9 evidence objects, one per scenario group, all `In review`. CISO Assistant sets that status when a revision is uploaded. The bridge never approves evidence. Each revision is a JSON extract of validated report fields; its stored hash equals the SHA-256 the bridge computed.
+`https://localhost:18443/evidences` lists the evidence objects, one per scenario group (9 in this run, 10 with the current mapping), all `In review`. CISO Assistant sets that status when a revision is uploaded. The bridge never approves evidence. Each revision is a JSON extract of validated report fields; its stored hash equals the SHA-256 the bridge computed.
 
 ### The applied control
 

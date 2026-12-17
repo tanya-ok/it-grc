@@ -24,8 +24,8 @@ config:
 ---
 flowchart LR
     accTitle: Lab report to the it-grc bridge to CISO Assistant in the it-grc VM
-    accDescr: A security-lab report with 18 executed scenarios is validated and mapped by the it-grc bridge on the host. The bridge pushes evidence and capped results over HTTPS to the unmodified CISO Assistant CE in the it-grc Lima VM and records every push in a local ledger. A human reviewer makes the compliant and done decisions in CISO Assistant.
-    R["Security-lab report<br/>18 executed scenarios"] --> B["it-grc bridge<br/>validate, map, push, verify"]
+    accDescr: A security-lab report with 22 executed scenarios is validated and mapped by the it-grc bridge on the host. The bridge pushes evidence and capped results over HTTPS to the unmodified CISO Assistant CE in the it-grc Lima VM and records every push in a local ledger. A human reviewer makes the compliant and done decisions in CISO Assistant.
+    R["Security-lab report<br/>22 executed scenarios"] --> B["it-grc bridge<br/>validate, map, push, verify"]
     B --> C["CISO Assistant CE<br/>REST API, it-grc Lima VM"]
     B --> L[("Local ledger<br/>hash chain")]
     H["Human reviewer"] -.-> C
@@ -37,8 +37,8 @@ flowchart LR
     class H limit
 ```
 
-- The lab report passes a strict validator, then a versioned mapping turns 18 scenarios into partial evidence for 20 NIST SP 800-66 rev2 requirement nodes and lists 97 requirements as `not_verified`.
-- The bridge creates or updates the audit, 9 evidence objects with hashed revisions, one applied control and the mapped requirement assessments, capped at `partially_compliant` and `in_review`.
+- The lab report passes a strict validator, then a versioned mapping turns 22 scenarios into partial evidence for 20 NIST SP 800-66 rev2 requirement nodes and lists 97 requirements as `not_verified`.
+- The bridge creates or updates the audit, 10 evidence objects with hashed revisions, one applied control and the mapped requirement assessments, capped at `partially_compliant` and `in_review`.
 - Every push lands in a local ledger. `it-grc verify` compares CISO Assistant with it and reports drift; human decisions are listed as `HELD`.
 
 ![CISO Assistant audit overview of the IT GRC lab audit with the Compliance, Extended result and Progress donuts](assets/ciso-audit-overview.webp)

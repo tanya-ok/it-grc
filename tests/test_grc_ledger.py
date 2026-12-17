@@ -220,7 +220,7 @@ class LedgerPushTests(PushTestCase):
         for row in record["requirements"]:
             self.assertEqual(row["observed"], row["planned"])
             self.assertIsNone(row["held"])
-        self.assertEqual(len(record["evidence"]), 9)
+        self.assertEqual(len(record["evidence"]), 10)
         for item, entry in zip(self.plan.extracts, record["evidence"], strict=True):
             self.assertEqual(entry["id"], self.evidence(item.group.ref_id)["id"])
             (revision,) = entry["revisions"]
@@ -240,6 +240,14 @@ class LedgerPushTests(PushTestCase):
         self.assertEqual((second["seq"], second["writes"]), (2, []))
         self.assertEqual(second["prev_hash"], first["record_hash"])
         self.assertEqual(gl.verify_ledger(self.data).checkpoint, 2)
+
+    def test_a_record_of_an_earlier_scenario_set_asks_for_a_new_push(self) -> None:
+        self.run_op(gp.push)
+        record = copy.deepcopy(self.records()[-1])
+        gp.recorded(record)
+        record["report"]["scenarios"] = record["report"]["scenarios"][:18]
+        with self.assertRaisesRegex(ops.OpsError, "recorded 18 lab scenarios, not 22"):
+            gp.recorded(record)
 
     def test_records_hold_no_secrets(self) -> None:
         self.run_op(gp.push)

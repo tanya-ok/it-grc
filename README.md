@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/tanya-ok/it-grc/actions/workflows/ci.yml/badge.svg)](https://github.com/tanya-ok/it-grc/actions/workflows/ci.yml)
 
-IT GRC pushes executed security-lab evidence into [CISO Assistant Community edition](https://github.com/intuitem/ciso-assistant-community) (CE), used as the GRC system of record, and verifies it later. CE runs unmodified from its upstream images in a dedicated local VM; IT GRC talks to it only over its REST API. The 18 scenarios of the security lab become evidence revisions, one applied control and capped requirement results against the public NIST SP 800-66 rev2 (HIPAA) framework. The bridge sets at most `partially_compliant` with status `in_review`; `compliant`, `done` and evidence approval stay human decisions in CE.
+IT GRC pushes executed security-lab evidence into [CISO Assistant Community edition](https://github.com/intuitem/ciso-assistant-community) (CE), used as the GRC system of record, and verifies it later. CE runs unmodified from its upstream images in a dedicated local VM; IT GRC talks to it only over its REST API. The 22 scenarios of the security lab become evidence revisions, one applied control and capped requirement results against the public NIST SP 800-66 rev2 (HIPAA) framework. The bridge sets at most `partially_compliant` with status `in_review`; `compliant`, `done` and evidence approval stay human decisions in CE.
 
 Documentation: https://tanya-ok.github.io/it-grc/
 
@@ -17,7 +17,7 @@ The prototype (version 0.1.1, local tag `v0.1.1-prototype`) built its own contro
 ```mermaid
 flowchart LR
     subgraph Lab["Security lab (sibling repositories)"]
-        R["mcp-svid-auth lab report<br/>18 executed scenarios, synthetic data"]
+        R["mcp-svid-auth lab report<br/>22 executed scenarios, synthetic data"]
     end
     subgraph Host["macOS host: it-grc bridge (Python standard library)"]
         V["Validate the report<br/>lab_report.import_lab"]
@@ -55,7 +55,7 @@ Open https://localhost:18443 and trust `deploy/.data/ca.pem`. Secrets stay in ow
 
 ## Demo
 
-`make grc-demo` pushes the retained lab report `fixtures/lab/demo-report-2026-10-13.json`, or a fresh one with `make grc-demo REPORT=../mcp-svid-auth/deploy/.data/demo-report.json`. On 2026-10-13 against CE v4.1.1 the audit held 20 `partially_compliant` and 132 `not_assessed` of 152 assessable requirements, evidence coverage of 13.2 percent, 9 evidence objects in review and none approved, and verify found no drift. The [demo walkthrough](docs/demo.md) covers start, bootstrap, push, verify, the UI and stop.
+`make grc-demo` pushes the retained lab report `fixtures/lab/demo-report-2026-12-17.json`, or a fresh one with `make grc-demo REPORT=../mcp-svid-auth/deploy/.data/demo-report.json`. On 2026-10-13, with the earlier 18-scenario report and mapping, against CE v4.1.1 the audit held 20 `partially_compliant` and 132 `not_assessed` of 152 assessable requirements, evidence coverage of 13.2 percent, 9 evidence objects in review and none approved, and verify found no drift. The [demo walkthrough](docs/demo.md) covers start, bootstrap, push, verify, the UI and stop.
 
 | Requirement assessment | Evidence list |
 |---|---|
@@ -80,7 +80,7 @@ Open https://localhost:18443 and trust `deploy/.data/ca.pem`. Secrets stay in ow
 
 | The evidence shows | It does not show |
 |---|---|
-| The 18 named lab scenarios ran on 2026-10-13 with the recorded outcomes, on synthetic data in a local Lima and k3s lab | HIPAA compliance, or that any organization meets the HIPAA Security Rule |
+| The 22 named lab scenarios ran on 2026-12-17 with the recorded outcomes, on synthetic data in a local Lima and k3s lab | HIPAA compliance, or that any organization meets the HIPAA Security Rule |
 | Workload identity, token, mutual TLS and audit-chain behavior of the lab components, as partial evidence for 20 requirement nodes | That those 20 key activities are met in full; person authentication, workforce, physical, administrative and organizational safeguards are not covered, and 97 requirements stay `not_verified` |
 | The stored attachment hash of every evidence revision equals the SHA-256 the bridge computed | That the lab is still in that state; a saved report is dated evidence, not a live check |
 | What the bridge wrote and when, in a local hash-chained ledger that `verify` reconciles with CE | Protection against someone who controls the host: the ledger is unsigned and sits beside its checkpoint |

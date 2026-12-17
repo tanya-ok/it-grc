@@ -5,7 +5,7 @@
 
 PYTHON ?= python3
 # Lab report for push and demo. A fresh one: REPORT=../mcp-svid-auth/deploy/.data/demo-report.json
-REPORT ?= fixtures/lab/demo-report-2026-10-13.json
+REPORT ?= fixtures/lab/demo-report-2026-12-17.json
 export PYTHONPATH := $(CURDIR)/src
 
 check:

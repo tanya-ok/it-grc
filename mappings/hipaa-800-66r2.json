@@ -1,6 +1,6 @@
 {
   "schema": "it-grc/mapping/v1",
-  "version": "2026-10-13.1",
+  "version": "2026-12-17.1",
   "framework": "urn:intuitem:risk:framework:nist-sp-800-66-rev2",
   "verified": {
     "on": "2026-10-13",
@@ -101,6 +101,17 @@
         10
       ],
       "description": "In explicit reuse mode a cached SVID is reused within its lifetime (S7), and a valid identity with a granted scope cannot prove the intent of a write (S10)."
+    },
+    {
+      "ref_id": "ITGRC-EV-ADMISSION",
+      "name": "ITGRC-EV-ADMISSION ServiceAccount admission (S19, S20, S21, S22)",
+      "scenarios": [
+        19,
+        20,
+        21,
+        22
+      ],
+      "description": "Cluster admission denies an unprivileged principal a pod (S19) and a Deployment (S20) with an allowed ServiceAccount, denies a ServiceAccount outside the allow list even for the administrator (S21) and admits the operator's pod with an allowed ServiceAccount (S22)."
     }
   ],
   "applied_controls": [
@@ -128,11 +139,12 @@
         "ITGRC-EV-ACCESS"
       ],
       "supporting_evidence": [
-        "ITGRC-EV-IDENTITY-LIMITS"
+        "ITGRC-EV-IDENTITY-LIMITS",
+        "ITGRC-EV-ADMISSION"
       ],
       "applied_controls": [],
-      "rationale": "Per-tool scopes are enforced for workload identities: allowlisted calls succeed and out-of-scope tools are denied (S1, S2, S10).",
-      "limits": "Workload identities and lab tools only; no person users. Sensitive point: identity cannot prove intent (S10), and a cached SVID can be reused within its lifetime (S7)."
+      "rationale": "Per-tool scopes are enforced for workload identities: allowlisted calls succeed and out-of-scope tools are denied (S1, S2, S10). Admission limits on who can run a pod with an allowed ServiceAccount are supporting evidence (S19 to S22).",
+      "limits": "Workload identities and lab tools only; no person users. Admission is checked in the lab namespaces only. Sensitive point: identity cannot prove intent (S10), and a cached SVID can be reused within its lifetime (S7)."
     },
     {
       "urn": "urn:intuitem:risk:req_node:nist-sp-800-66-rev2:node57",
@@ -177,10 +189,12 @@
       "evidence": [
         "ITGRC-EV-IDENTITY"
       ],
-      "supporting_evidence": [],
+      "supporting_evidence": [
+        "ITGRC-EV-ADMISSION"
+      ],
       "applied_controls": [],
-      "rationale": "Each workload has a unique SPIFFE identity; unlisted or copied identities are refused, and the gateway uses its own identity upstream (S3, S5, S8).",
-      "limits": "Workload identities only; unique identifiers for people are not assessed."
+      "rationale": "Each workload has a unique SPIFFE identity; unlisted or copied identities are refused, and the gateway uses its own identity upstream (S3, S5, S8). Admission limits on the ServiceAccounts behind those identities are supporting evidence (S19 to S22).",
+      "limits": "Workload identities only; unique identifiers for people are not assessed. Admission is checked in the lab namespaces only."
     },
     {
       "urn": "urn:intuitem:risk:req_node:nist-sp-800-66-rev2:node207",

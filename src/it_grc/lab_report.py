@@ -1,6 +1,7 @@
 """Strict validator for executed security-lab reports.
 
-`import_lab` accepts only the 18-scenario report of the shared security lab, keeps its
+`import_lab` accepts only the 22-scenario report of the shared security lab: every scenario
+in `SCENARIOS` exactly once. The earlier 18-scenario reports are refused. It keeps the
 validated fields and records two digests: the SHA-256 of the raw file bytes and the SHA-256
 of the canonical record (`json-sort-keys-compact-ascii-v1`). Free text in the report is
 never kept. A report is untrusted input; nothing in it can change what the bridge does.
@@ -39,6 +40,10 @@ SCENARIOS = {
     16: "Disallowed mTLS identity",
     17: "Missing mTLS certificate",
     18: "Safe FHIR audit",
+    19: "Unprivileged pod admission denial",
+    20: "Unprivileged Deployment admission denial",
+    21: "Unlisted ServiceAccount admission denial",
+    22: "Operator pod admission",
 }
 
 

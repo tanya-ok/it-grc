@@ -20,7 +20,8 @@ from it_grc.lab_report import (
 )
 
 ROOT = Path(__file__).resolve().parent.parent
-FIXTURE = ROOT / "fixtures/lab/demo-report-2026-10-13.json"
+FIXTURE = ROOT / "fixtures/lab/demo-report-2026-12-17.json"
+RETIRED_FIXTURE = ROOT / "fixtures/lab/demo-report-2026-10-13.json"
 REVISION = "ab" * 20
 
 
@@ -30,7 +31,7 @@ class LabReportTests(unittest.TestCase):
             "backend": "lima-kubernetes-containerd",
             "timestamp": datetime.now(UTC).isoformat(),
             "passed": True,
-            "results": [{"scenario": n, "passed": True} for n in range(1, 19)],
+            "results": [{"scenario": n, "passed": True} for n in range(1, 23)],
         }
 
     def imported(self, raw: dict[str, Any]) -> dict[str, Any]:
@@ -49,7 +50,9 @@ class LabReportTests(unittest.TestCase):
     def test_incomplete_duplicate_false_summary_and_future_times_are_rejected(self) -> None:
         for mutate in (
             lambda r: r["results"].pop(),
-            lambda r: r["results"].append({"scenario": 19, "passed": True}),
+            lambda r: r.update(results=r["results"][:18]),
+            lambda r: r["results"].append({"scenario": 23, "passed": True}),
+            lambda r: r["results"][-1].update(scenario=23),
             lambda r: r["results"][1].update(scenario=1),
             lambda r: r["results"][1].update(scenario=True),
             lambda r: r["results"][0].update(passed=False),
@@ -127,10 +130,16 @@ class LabReportTests(unittest.TestCase):
         raw, artifact = read_json_artifact(FIXTURE)
         result = import_lab(raw, artifact)
         self.assertTrue(result["passed"])
-        self.assertEqual(result["captured_at"], "2026-10-13T07:51:16.369462+00:00")
+        self.assertEqual(result["captured_at"], "2026-12-17T17:58:37.703799+00:00")
         self.assertEqual(result["producer_revisions"], {})
-        self.assertTrue(result["artifact_sha256"].startswith("733de041"))
-        self.assertTrue(result["record_sha256"].startswith("de28b5bd"))
+        self.assertTrue(result["artifact_sha256"].startswith("f7cac300"))
+        self.assertTrue(result["record_sha256"].startswith("ffe4f6da"))
+
+    def test_the_retired_18_scenario_fixture_is_refused(self) -> None:
+        raw, artifact = read_json_artifact(RETIRED_FIXTURE)
+        self.assertTrue(hashlib.sha256(artifact).hexdigest().startswith("733de041"))
+        with self.assertRaisesRegex(InvalidEvidence, "incomplete_lab_report"):
+            import_lab(raw, artifact)
 
 
 if __name__ == "__main__":

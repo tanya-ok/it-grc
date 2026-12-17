@@ -23,11 +23,11 @@ as the system of record and keeps only the bridge. See
   and assessable checks, fixed error text), and the commands `bootstrap`, `rotate-admin`,
   `token-refresh` and `bridge-check` with a dedicated domain, an Analyst-group bridge user
   and one-day tokens. See `docs/bridge.md`.
-- Mapping and push: `mappings/hipaa-800-66r2.json` maps the 18 lab scenarios to 20 NIST SP
+- Mapping and push: `mappings/hipaa-800-66r2.json` maps the 22 lab scenarios to 20 NIST SP
   800-66 rev2 nodes capped at `partially_compliant` and lists 97 gaps as `not_verified`,
   every URN verified live. `it-grc push` (with `--dry-run`) uploads evidence revisions with
   stored hash checks and refuses any write outside an allowlist. The lab report fixture
-  `fixtures/lab/demo-report-2026-10-13.json` is retained. See `docs/mapping.md`.
+  `fixtures/lab/demo-report-2026-12-17.json` is retained. See `docs/mapping.md`.
 - Ledger and verification: every push appends a canonical JSON record to a hash-chained
   local ledger with a checkpoint. `it-grc ledger verify` checks it offline; `it-grc verify`
   reconciles CE with the latest complete record, reports drift and lists human decisions as
@@ -48,6 +48,9 @@ as the system of record and keeps only the bridge. See
 
 ### Changed
 
+- The lab-report validator requires the 22 scenarios of the current `mcp-svid-auth` lab and
+  refuses the earlier 18-scenario reports. S19 to S22 (ServiceAccount admission) form the
+  evidence group `ITGRC-EV-ADMISSION`, supporting evidence for `node211` and `node205`.
 - Renamed the project to IT GRC: distribution and CLI `it-grc`, package `it_grc` and URLs
   under `tanya-ok/it-grc`.
 - Licensed under Apache-2.0. `NOTICE` describes the service boundary with AGPL CE.

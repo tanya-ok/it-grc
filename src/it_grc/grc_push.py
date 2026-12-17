@@ -722,6 +722,13 @@ def _observed(value: Any) -> dict[str, str] | None:
 
 
 def recorded(record: Mapping[str, Any]) -> Recorded:
+    report = record.get("report")
+    rows = report.get("scenarios") if isinstance(report, dict) else None
+    if isinstance(rows, list) and len(rows) != len(SCENARIOS):
+        raise OpsError(
+            f"The latest complete push recorded {len(rows)} lab scenarios, not {len(SCENARIOS)};"
+            " run `it-grc push` with a current report first"
+        )
     try:
         audit, mapping = record["audit"], record["mapping"]
         if (

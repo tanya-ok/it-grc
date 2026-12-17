@@ -1,6 +1,6 @@
 # Mapping and push
 
-Phase 3 maps the 18 executed lab scenarios to NIST SP 800-66 rev2 requirement nodes and pushes them into CISO Assistant as an audit with evidence revisions, one applied control and capped requirement results. The mapping is a versioned JSON file, `mappings/hipaa-800-66r2.json`, read with the Python standard library. See [ADR 0001](adr/0001-ciso-assistant-system-of-record.md) and [Bridge](bridge.md).
+The bridge maps the 22 executed lab scenarios to NIST SP 800-66 rev2 requirement nodes and pushes them into CISO Assistant as an audit with evidence revisions, one applied control and capped requirement results. The mapping is a versioned JSON file, `mappings/hipaa-800-66r2.json`, read with the Python standard library. See [ADR 0001](adr/0001-ciso-assistant-system-of-record.md) and [Bridge](bridge.md).
 
 !!! warning "Claims discipline"
     Lab evidence on synthetic data is not HIPAA compliance. NIST SP 800-66 rev2 is guidance for implementing the HIPAA Security Rule, not the rule itself. A `partially_compliant` result means "lab evidence exists for part of this key activity", nothing more. `compliant`, `not_applicable` and `done` are human decisions in CISO Assistant.
@@ -15,11 +15,13 @@ Phase 3 maps the 18 executed lab scenarios to NIST SP 800-66 rev2 requirement no
 | `it-grc summary` | `make grc-summary` | Read only: result and status counts, evidence coverage, evidence status and the applied control |
 | all of the above in order | `make grc-demo` | Dry run, push, verify, ledger verify and summary; see [Demo](demo.md) |
 
-The make targets read `REPORT`, which defaults to the retained fixture `fixtures/lab/demo-report-2026-10-13.json`. Pass `REPORT=../mcp-svid-auth/deploy/.data/demo-report.json` to push a fresh lab report. All writes use the bridge token (Analyst role). The administrator is not used.
+The make targets read `REPORT`, which defaults to the retained fixture `fixtures/lab/demo-report-2026-12-17.json`. Pass `REPORT=../mcp-svid-auth/deploy/.data/demo-report.json` to push a fresh lab report. All writes use the bridge token (Analyst role). The administrator is not used.
+
+After an upgrade from the 18-scenario mapping, push a 22-scenario report before `it-grc verify`; until then verify stops and asks for that push.
 
 ## What push does
 
-1. Validates the report with the strict lab-report validator (`import_lab`): 18 unique scenarios, a consistent verdict, a supported backend and a past capture time. It prints the canonical record digest (`json-sort-keys-compact-ascii-v1`).
+1. Validates the report with the strict lab-report validator (`import_lab`): exactly the 22 known scenarios, each once, a consistent verdict, a supported backend and a past capture time. It prints the canonical record digest (`json-sort-keys-compact-ascii-v1`).
 2. Validates the mapping: schema, URN format, known references, every scenario covered and the result ceiling.
 3. Checks the bridge token: user `bridge@example.org`, Analyst role only.
 4. Resolves the domain `IT GRC Lab`, the perimeter `ITGRC-LAB` and the framework, each as exactly one match.
@@ -65,6 +67,7 @@ The Analyst role itself can still approve, lock and delete. These rules limit th
 | `ITGRC-EV-AUDIT-CHAIN` | S14 | Audit record links verify and the checkpoint detects deletion of the log tail (S14). |
 | `ITGRC-EV-FHIR-AUDIT` | S18 | FHIR audit records name the calling workload and keep patient ids only as HMAC values (S18). |
 | `ITGRC-EV-IDENTITY-LIMITS` | S7, S10 | In explicit reuse mode a cached SVID is reused within its lifetime (S7), and a valid identity with a granted scope cannot prove the intent of a write (S10). |
+| `ITGRC-EV-ADMISSION` | S19, S20, S21, S22 | Cluster admission denies an unprivileged principal a pod (S19) and a Deployment (S20) with an allowed ServiceAccount, denies a ServiceAccount outside the allow list even for the administrator (S21) and admits the operator's pod with an allowed ServiceAccount (S22). |
 
 ## Mapped requirements
 
@@ -72,10 +75,10 @@ All 20 nodes are set to `partially_compliant` with status `in_review`. Node URNs
 
 | Node | CFR | Key activity | Evidence (basis; supporting) | Extended result |
 |---|---|---|---|---|
-| `node211` | 164.312(a)(1) | 5. Implement Access Control Procedures Using Selected Hardware and Software | ACCESS; IDENTITY-LIMITS | observation_sensitive_point |
+| `node211` | 164.312(a)(1) | 5. Implement Access Control Procedures Using Selected Hardware and Software | ACCESS; IDENTITY-LIMITS, ADMISSION | observation_sensitive_point |
 | `node57` | 164.308(a)(4)(ii)(B) | 2. Implement Policies and Procedures for Authorizing Access | ACCESS | |
 | `node59` | 164.308(a)(4)(ii)(B) | Implementation Specification (Addressable) | ACCESS | |
-| `node205` | 164.312(a)(2)(i) | 3. Ensure that All System Users Have Been Assigned a Unique Identifier | IDENTITY | |
+| `node205` | 164.312(a)(2)(i) | 3. Ensure that All System Users Have Been Assigned a Unique Identifier | IDENTITY; ADMISSION | |
 | `node207` | 164.312(a)(2)(i) | Implementation Specification (Required) | IDENTITY | |
 | `node258` | 164.312(d) | 3. Select and Implement Authentication Options | ASSERTION, FHIR-MTLS; KEY-ROTATION, IDENTITY-LIMITS | observation_sensitive_point |
 | `node265` | 164.312(e)(2)(i) | 3. Implement Integrity Controls | FHIR-MTLS; KEY-ROTATION | |
@@ -95,6 +98,8 @@ All 20 nodes are set to `partially_compliant` with status `in_review`. Node URNs
 
 The applied control `ITGRC-AC-KEY-ROTATION` "Signing key rotation with overlap" carries the S11 evidence and is linked to `node258` and `node265`. On its own it changes no result.
 
+The ServiceAccount admission scenarios (S19 to S22) are supporting evidence only, for `node211` and `node205`. They show who can start a workload under an allowed identity, not that access to ePHI is authorized. A failed admission scenario is named in both observations and does not lower the result.
+
 ### Rationale and limits
 
 Each entry carries a short rationale and limits text; the bridge writes both into the observation, with the mapping version and the CFR reference. The limits that matter most:
@@ -104,6 +109,7 @@ Each entry carries a short rationale and limits text; the bridge writes both int
 | Access control and unique identification | Workload identities and lab tools only; no person users, no documented authorization procedure, no workforce process |
 | Authentication (164.312(d)) | Workload authentication only; person authentication and SMART on FHIR are not implemented |
 | Transmission security | Lab SPIRE CA and a sandbox FHIR server; no transmission inventory, certificate lifecycle or production network |
+| ServiceAccount admission | Checked in the lab namespaces only |
 | Revocation | Tokens issued before a revocation stay valid for up to 300 seconds |
 | Audit controls and integrity | Audit records only, not ePHI; the checkpoint sits beside the log; no retention and no review process |
 | FHIR audit | HMAC patient ids are pseudonymization, not de-identification |
@@ -149,7 +155,7 @@ A mapped requirement held by a human decision (locked, `compliant`, `not_applica
 
 ## Live run
 
-2026-10-13, CE v4.1.1 in the `it-grc` VM, report captured 2026-10-13T07:51:16Z, record SHA-256 `de28b5bd...8b25`, mapping `2026-10-13.1`.
+2026-10-13, CE v4.1.1 in the `it-grc` VM, report captured 2026-10-13T07:51:16Z, record SHA-256 `de28b5bd...8b25`, mapping `2026-10-13.1` with 18 scenarios and 9 evidence groups. The current mapping has not been pushed to a live instance.
 
 | Step | Result |
 |---|---|
@@ -174,7 +180,7 @@ A mapped requirement held by a human decision (locked, `compliant`, `not_applica
 
 ## Fixture
 
-`fixtures/lab/demo-report-2026-10-13.json` is a byte-for-byte copy of the 18-scenario lab report from 2026-10-13 (SHA-256 `733de041...a4bb`). It holds only scenario numbers, outcomes, short descriptions, the SPIRE version, the SVID lifetime and the backend name: synthetic lab data without patient data, hosts or credentials.
+`fixtures/lab/demo-report-2026-12-17.json` is a byte-for-byte copy of the 22-scenario lab report from 2026-12-17 (SHA-256 `f7cac300...adb7`). `fixtures/lab/demo-report-2026-10-13.json` is the 18-scenario report behind the 2026-10-13 live runs (SHA-256 `733de041...a4bb`); the validator now refuses it, so a truncated current report cannot pass as an earlier one. Each holds only scenario numbers, outcomes, short descriptions, the SPIRE version, the SVID lifetime and the backend name: synthetic lab data without patient data, hosts or credentials.
 
 ## Limits
 

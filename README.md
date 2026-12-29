@@ -4,7 +4,7 @@
 
 IT GRC pushes executed security-lab evidence into [CISO Assistant Community edition](https://github.com/intuitem/ciso-assistant-community) (CE), used as the GRC system of record, and verifies it later. CE runs unmodified from its upstream images in a dedicated local VM; IT GRC talks to it only over its REST API. The 22 scenarios of the security lab become evidence revisions, one applied control and capped requirement results against the public NIST SP 800-66 rev2 (HIPAA) framework. The bridge sets at most `partially_compliant` with status `in_review`; `compliant`, `done` and evidence approval stay human decisions in CE.
 
-Documentation: https://tanya-ok.github.io/it-grc/
+Documentation: [docs/index.md](docs/index.md)
 
 ![CISO Assistant audit overview of the IT GRC lab audit: 20 of 152 requirements partially compliant, the rest not assessed, 20 in review](docs/assets/ciso-audit-overview.webp)
 

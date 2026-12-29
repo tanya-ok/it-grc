@@ -5,10 +5,10 @@
 Scope: Offline synthetic lab-report ingestion, evidence ledger and CISO Assistant API contract; no live CE verification or compliance certification.
 
 Prepared base: `38b10a9efc6a1c4cf977a616e7b3799be300f2b2`.
-This base revision is not published; verify its remote availability before opening.
+This base revision is available in the public repository (checked 2026-12-29).
 Candidate source: AI Assurance 0.2.1, commit
 `353d374a00b43479870a6dee300dd200529cc60c`, verified locally against an immutable Git bundle.
-This source revision is not published; remote availability must be checked before adoption.
+This source revision is available in the public [ai-assurance](https://github.com/tanya-ok/ai-assurance) repository (checked 2026-12-29).
 The source checkout and CLI must be trusted separately from a target lock.
 
 | Control | Proposed bounded claim | Existing evidence surface |
